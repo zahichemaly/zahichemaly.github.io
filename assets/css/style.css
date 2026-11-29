@@ -108,6 +108,7 @@ main, .footer { position: relative; z-index: 1; }
 .nav {
   position: fixed; top: 16px; left: 50%; z-index: 100;
   transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 20px);
   display: flex; align-items: center; gap: 4px;
   padding: 6px;
   border: 1px solid var(--border);
@@ -120,7 +121,7 @@ main, .footer { position: relative; z-index: 1; }
 }
 @keyframes nav-in { from { opacity: 0; transform: translate(-50%, -24px); } }
 
-.nav-logo { display: flex; align-items: center; gap: 10px; padding: 2px 14px 2px 2px; border-radius: 999px; }
+.nav-logo { flex: none; display: flex; align-items: center; gap: 10px; padding: 2px 14px 2px 2px; border-radius: 999px; }
 .nav-logo img { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-2); }
 .nav-logo span { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; transition: color 0.3s; }
 .nav-logo:hover span { color: var(--text); }
