@@ -1,2 +1,5 @@
 # Jekyll skips folders that start with a dot; publish .well-known (Microsoft's publisher domain verification).
 include: [".well-known"]
+
+# Repo docs, not pages: keep them off the published site.
+exclude: ["CLAUDE.md", "README.md"]
