@@ -1,0 +1,2 @@
+# Jekyll skips folders that start with a dot; publish .well-known (Microsoft's publisher domain verification).
+include: [".well-known"]
