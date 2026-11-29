@@ -12,7 +12,7 @@ Hand-written HTML, CSS and vanilla JavaScript. No framework and no build step: G
 | `assets/js/data.js` | **The content.** Projects, archive, filters, hero words. Edit this to change what the site shows |
 | `assets/js/main.js` | Rendering, animations, the interactive hero, live GitHub data, the command menu |
 | `assets/css/style.css` | All styles. Colors and fonts are tokens at the top of the file |
-| `assets/img/` | Favicon, plus a saved copy of the avatar used only if GitHub's can't load. The avatar itself loads live from GitHub, so changing your GitHub profile picture updates the site |
+| `assets/img/` | Favicon, plus a saved copy of the avatar used only if GitHub's can't load. The avatar itself loads live from GitHub, so changing your GitHub profile picture updates the site. The illustrated portrait in the hero (`portrait-*.webp`) is a separate file you replace by hand |
 | `404.html` | Custom not-found page |
 | `.well-known/`, `google*.html`, `_config.yml` | Domain verification files. Keep them |
 

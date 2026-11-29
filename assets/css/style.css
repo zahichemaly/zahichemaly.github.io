@@ -183,7 +183,33 @@ kbd {
   100% { transform: translate(-3vmax, 12vmax) rotate(80deg) scale(0.95); }
 }
 
-.hero-inner { position: relative; z-index: 2; }
+.hero-inner {
+  position: relative; z-index: 2;
+  /* Copy column stays wider than "Chemaly" at every width (its .line clips overflow). */
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
+  align-items: center; column-gap: 24px;
+}
+.hero-copy { position: relative; z-index: 2; min-width: 0; }
+
+/* Illustrated portrait beside the name. The cutout has a transparent background;
+   the bottom fades into the page and a warm glow sits behind the head. */
+.hero-portrait {
+  position: relative; z-index: 1; justify-self: end;
+  width: 100%; max-width: 480px; margin: 0; pointer-events: none;
+}
+.hero-portrait::before {
+  content: ""; position: absolute; z-index: -1;
+  left: 10%; right: 10%; top: 0; aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 38%, rgba(255, 122, 26, 0.5), transparent 62%),
+    radial-gradient(circle at 66% 62%, rgba(196, 245, 66, 0.3), transparent 60%);
+  filter: blur(56px); opacity: 0.7;
+}
+.hero-portrait img {
+  display: block; width: 100%; height: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 97%);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent 97%);
+}
 
 .status-chip {
   display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
@@ -770,6 +796,8 @@ kbd {
   .nav-links a { padding: 8px 11px; font-size: 13.5px; }
 
   .hero { padding: 120px 0 110px; }
+  .hero-inner { grid-template-columns: minmax(0, 1fr); }
+  .hero-portrait { order: -1; justify-self: end; width: 62vw; max-width: 280px; margin: -28px -6px -64px 0; }
   .hero-title { font-size: clamp(56px, 21vw, 110px); }
   .hero-foot .stack-line { display: none; }
   .hero-cta .btn { flex: 1 1 auto; }
