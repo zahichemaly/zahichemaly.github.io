@@ -9,7 +9,7 @@ GitHub Pages builds it from `master` with its default Jekyll step, which only co
 - **Never touch the verification files:** `.well-known/microsoft-identity-association.json` (Microsoft publisher verification for Syncer), `google587f908eff544c1f.html` (Google Search Console), and the `include` line in `_config.yml` that publishes `.well-known`.
 - **Keep the design.** Dark theme, orange/amber/lime accents, current fonts and layout, unless the user asks for a change.
 - **The avatar loads live from GitHub** by account id: `https://avatars.githubusercontent.com/u/41119320?v=4&s=…`. That way a new GitHub profile picture shows up with no deploy. `assets/img/avatar.png` is only the `onerror` fallback. Don't switch back to the local file.
-- **The hero portrait is a separate, local illustration** (`assets/img/portrait-520.webp` and `portrait-1000.webp`, transparent background). It does not follow the GitHub picture; to change it, replace both sizes and keep the transparency.
+- **The hero portrait is a separate, local illustration** (`assets/img/portrait-520.webp` and `portrait-1000.webp`, transparent background). It does not follow the GitHub picture; to change it, replace both sizes and keep the transparency. **It is currently hidden by choice:** its `<figure>` in `index.html` and its CSS (`.hero-portrait` rules and the two-column `.hero-inner` grid) are commented out, so the hero is a single full-width column. Keep the files. To bring it back, uncomment those three places.
 - **Don't invent facts.** Roles, companies, dates, numbers and bio claims come from the user. The site is projects-first by choice (no work-history timeline unless asked).
 - **Keep the live data live.** Don't hard-code star counts, stats, release versions or activity (see below).
 
@@ -46,7 +46,7 @@ Fallbacks: `data-target` values on the stats in `index.html`, `FALLBACK_LANGS` i
 - Revealed elements lose their `.reveal` class after animating so hover tilt isn't slowed by the reveal transition. Keep that behaviour.
 - The rotating text in the About badge (`.orbit`) must fit a ~314px circle: about 37 characters at the current size.
 - A gradient stroke (`.s`) on a single perfectly straight horizontal or vertical path renders nothing (zero-height bounding box). Combine it with other segments or use `.d`.
-- The hero is a two-column grid (`.hero-inner`: copy `1fr`, portrait `0.7fr`). `.hero-title .line` clips overflow for the reveal, so the copy column must stay wider than "Chemaly" (about 3.8em of the title size) at every width, or the name gets cut off. Re-check at 768 and 1680 if you change the columns or the title size.
+- With the portrait shown, the hero is a two-column grid (`.hero-inner`: copy `1fr`, portrait `0.7fr`). `.hero-title .line` clips overflow for the reveal, so the copy column must stay wider than "Chemaly" (about 3.8em of the title size) at every width, or the name gets cut off. Re-check at 768 and 1680 if you change the columns or the title size.
 - Screenshots of a hidden or background browser pane can freeze mid intro-animation (blank or blurry hero). Check computed styles before calling it a bug.
 
 ## Preview, check, deploy

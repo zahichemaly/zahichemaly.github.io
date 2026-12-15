@@ -185,14 +185,17 @@ kbd {
 
 .hero-inner {
   position: relative; z-index: 2;
-  /* Copy column stays wider than "Chemaly" at every width (its .line clips overflow). */
+  /* Two-column grid for the hero portrait, which is commented out in index.html.
+     Uncomment with it. The copy column must stay wider than "Chemaly" at every
+     width (its .line clips overflow).
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
-  align-items: center; column-gap: 24px;
+  align-items: center; column-gap: 24px; */
 }
 .hero-copy { position: relative; z-index: 2; min-width: 0; }
 
-/* Illustrated portrait beside the name. The cutout has a transparent background;
-   the bottom fades into the page and a warm glow sits behind the head. */
+/* Illustrated portrait beside the name, commented out with its figure in index.html.
+   The cutout has a transparent background; the bottom fades into the page and a
+   warm glow sits behind the head.
 .hero-portrait {
   position: relative; z-index: 1; justify-self: end;
   width: 100%; max-width: 480px; margin: 0; pointer-events: none;
@@ -210,6 +213,7 @@ kbd {
   -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 97%);
   mask-image: linear-gradient(to bottom, #000 60%, transparent 97%);
 }
+*/
 
 .status-chip {
   display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
@@ -336,7 +340,7 @@ kbd {
 
 /* ---------- Sections ---------- */
 
-.section { position: relative; padding: clamp(100px, 13vw, 168px) 0; }
+.section { position: relative; padding: clamp(100px, 10vw, 128px) 0; }
 
 .section-head {
   display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap;
@@ -688,7 +692,7 @@ kbd {
 
 /* ---------- Contact ---------- */
 
-.contact { text-align: center; overflow: hidden; padding: clamp(130px, 17vw, 220px) 0; }
+.contact { text-align: center; overflow: hidden; padding: clamp(120px, 12vw, 170px) 0; }
 .contact-bg {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
@@ -796,8 +800,9 @@ kbd {
   .nav-links a { padding: 8px 11px; font-size: 13.5px; }
 
   .hero { padding: 120px 0 110px; }
+  /* Hero portrait on phones, commented out with the figure in index.html.
   .hero-inner { grid-template-columns: minmax(0, 1fr); }
-  .hero-portrait { order: -1; justify-self: end; width: 62vw; max-width: 280px; margin: -28px -6px -64px 0; }
+  .hero-portrait { order: -1; justify-self: end; width: 62vw; max-width: 280px; margin: -28px -6px -64px 0; } */
   .hero-title { font-size: clamp(56px, 21vw, 110px); }
   .hero-foot .stack-line { display: none; }
   .hero-cta .btn { flex: 1 1 auto; }
