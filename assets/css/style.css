@@ -185,13 +185,34 @@ kbd {
 
 .hero-inner {
   position: relative; z-index: 2;
-  /* Two-column grid for the hero portrait, which is commented out in index.html.
-     Uncomment with it. The copy column must stay wider than "Chemaly" at every
-     width (its .line clips overflow).
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
-  align-items: center; column-gap: 24px; */
+  /* Copy on the left, terminal mark on the right. The copy column must stay wider
+     than "Chemaly" at every width (its .line clips overflow).
+     The hero portrait (commented out in index.html) used
+     grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr) with a 24px gap. */
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; column-gap: clamp(24px, 4vw, 64px);
 }
 .hero-copy { position: relative; z-index: 2; min-width: 0; }
+
+/* Terminal prompt beside the name: the favicon mark, drawn large, with a warm
+   glow behind it and a blinking cursor. */
+.hero-mark {
+  position: relative; z-index: 1; justify-self: end;
+  width: clamp(200px, 24vw, 340px); aspect-ratio: 1; pointer-events: none;
+}
+.hero-mark::before {
+  content: ""; position: absolute; inset: -14%; z-index: -1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 38%, rgba(255, 122, 26, 0.5), transparent 62%),
+    radial-gradient(circle at 66% 62%, rgba(196, 245, 66, 0.3), transparent 60%);
+  filter: blur(56px); opacity: 0.6;
+}
+.hero-mark svg { width: 100%; height: 100%; overflow: visible; }
+.hero-mark-bg { fill: var(--bg-2); stroke: var(--border-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.hero-mark-chevron { fill: none; stroke: var(--orange); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+/* The cursor is a rect, not a straight path: a filter on a zero-height path renders nothing.
+   It blinks with the same `caret` keyframes as the activity terminal. */
+.hero-mark-caret { fill: var(--lime); animation: caret 1s steps(1) infinite; }
 
 /* Illustrated portrait beside the name, commented out with its figure in index.html.
    The cutout has a transparent background; the bottom fades into the page and a
@@ -800,8 +821,10 @@ kbd {
   .nav-links a { padding: 8px 11px; font-size: 13.5px; }
 
   .hero { padding: 120px 0 110px; }
-  /* Hero portrait on phones, commented out with the figure in index.html.
   .hero-inner { grid-template-columns: minmax(0, 1fr); }
+  .hero-mark { order: -1; justify-self: start; width: 84px; margin-bottom: 28px; }
+  .hero-mark::before { filter: blur(28px); }
+  /* Hero portrait on phones, commented out with the figure in index.html.
   .hero-portrait { order: -1; justify-self: end; width: 62vw; max-width: 280px; margin: -28px -6px -64px 0; } */
   .hero-title { font-size: clamp(56px, 21vw, 110px); }
   .hero-foot .stack-line { display: none; }

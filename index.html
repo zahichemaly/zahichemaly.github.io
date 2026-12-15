@@ -122,6 +122,21 @@
                width="1000" height="1123" alt="Illustrated portrait of Zahi" fetchpriority="high">
         </figure>
         -->
+
+        <!-- Terminal prompt beside the name: the favicon mark, drawn large, with a blinking cursor. -->
+        <div class="hero-mark hero-anim" style="--d:.3s" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <defs>
+              <filter id="caret-glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="1.4" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <rect class="hero-mark-bg" x=".5" y=".5" width="63" height="63" rx="15.5"/>
+            <path class="hero-mark-chevron" d="M15 20l13 12-13 12"/>
+            <rect class="hero-mark-caret" x="31" y="41" width="21" height="6" rx="3" filter="url(#caret-glow)"/>
+          </svg>
+        </div>
       </div>
 
       <div class="hero-foot hero-anim" style="--d:.9s">
