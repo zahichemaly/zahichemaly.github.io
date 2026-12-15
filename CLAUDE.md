@@ -22,7 +22,7 @@ GitHub Pages builds it from `master` with its default Jekyll step, which only co
 | `assets/js/main.js` | Rendering, `ART` illustrations, hero dot field, filters, reveal animations, live GitHub data, command menu (Ctrl/⌘+K or `/`) |
 | `assets/css/style.css` | All styles. Design tokens in `:root` at the top |
 | `404.html` | Self-contained not-found page (absolute `/assets/...` paths) |
-| `assets/img/` | `favicon.svg` (hand-drawn robot eyes), the fallback avatar and the hero portrait (`portrait-520/1000.webp`) |
+| `assets/img/` | `favicon.svg` (terminal prompt: orange `>` and lime `_` cursor), the fallback avatar and the hero portrait (`portrait-520/1000.webp`) |
 
 ### Project cards (`data.js` → `projects`)
 
