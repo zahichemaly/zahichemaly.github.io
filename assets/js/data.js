@@ -1,13 +1,24 @@
 /*
   Site content. Edit this file to change what the portfolio shows.
 
-  projects[]  – cards in the "Selected work" bento grid (order matters for the layout)
-    repo      – GitHub repo name under your account (used for links and live star counts)
+  projects[]  – cards in the "Projects" bento grid (order matters for the layout)
+    repo      – GitHub repo name under your account. Stars, language, description,
+                topics and homepage are read live from this repo.
+    name      – card title
     size      – "xl" (2x2), "tall" (1x2), "wide" (2x1) or "" (1x1)
     art       – illustration key, see ART in main.js: syncer, phone, layers, calendar,
                 chain, logs, pipeline, git, network, chat
     cats      – filter ids from filters[] (one card can be in several)
-  archive[]   – smaller projects listed under the grid
+    Optional:
+    desc      – your own description. Without it, the card uses the GitHub description.
+    tags      – your own tags. Without them, the card uses the GitHub topics.
+    lang      – overrides GitHub's primary language (GitHub can pick the wrong one).
+    release   – true to show the latest release tag (one extra API call per card).
+    badge, badgeWarm, highlights, links – extra card content.
+    A repo with a homepage set on GitHub gets a "Website" button automatically.
+
+  hide[]      – repos to leave out of the archive. The archive lists every other
+                original public repo that isn't a card, newest push first.
 */
 window.PORTFOLIO = {
   name: "Zahi Chemaly",
@@ -15,7 +26,6 @@ window.PORTFOLIO = {
   linkedin: "https://www.linkedin.com/in/zahichemaly/",
   githubSince: 2018,
 
-  heroWords: [".NET backends", "Android apps", "developer tools", "cloud pipelines"],
 
   langColors: {
     "C#": "#3fb950",
@@ -44,12 +54,10 @@ window.PORTFOLIO = {
     {
       repo: "playnite-syncer",
       name: "Syncer",
-      lang: "C#",
-      stars: 1,
       size: "xl",
       art: "syncer",
       cats: ["tools"],
-      badge: "v0.1.4 · first public release",
+      release: true,
       desc:
         "A Playnite add-on that keeps your game saves in sync across every PC you play on, through your own Google Drive. It pulls the newest saves before a game launches and uploads them the moment you quit.",
       highlights: [
@@ -66,68 +74,57 @@ window.PORTFOLIO = {
     {
       repo: "myvndb-app",
       name: "MyVNDB",
-      lang: "Kotlin",
-      stars: 1,
       size: "tall",
       art: "phone",
       cats: ["mobile"],
       desc:
-        "An unofficial Android client for the Visual Novel Database. Browse and search titles, then dig into tags, releases, screenshots, staff, characters and voice actors.",
+        "An unofficial Android client for the Visual Novel Database. Browse and search titles and see their tags, releases, screenshots, staff, characters and voice actors.",
       tags: ["Jetpack Compose", "Material 3", "Ktor", "Koin", "Clean Architecture", "MVI"],
     },
     {
       repo: "SkeletonKit",
       name: "SkeletonKit",
-      lang: "C#",
-      stars: 0,
       size: "",
       art: "layers",
       cats: ["backend"],
       desc:
-        "Reusable building blocks for .NET services: storage, caching, messaging, multi-tenancy and force-update gating, each with swappable providers.",
+        "Reusable .NET components for storage, caching, messaging, multi-tenancy and force-update gating, each with swappable providers.",
       tags: [".NET", "MassTransit", "Redis", "MongoDB"],
     },
     {
       repo: "bakamitai-app",
       name: "BakaMitai",
-      lang: "Kotlin",
-      stars: 0,
       size: "",
       art: "calendar",
       cats: ["mobile"],
       badge: "Rewrite in progress",
       badgeWarm: true,
-      desc: "Daily and weekly anime releases at a glance, with a push notification when a bookmarked show drops.",
+      desc: "Daily and weekly anime release schedules, with a push notification when a bookmarked show has a new episode.",
       tags: ["Compose", "Material 3", "MVI"],
     },
     {
       repo: "healthcare-blockchain-with-semantics",
       name: "Semantic Healthcare Blockchain",
-      lang: "Python",
-      stars: 5,
+      lang: "Python", // GitHub reports Shell for this repo
       size: "wide",
       art: "chain",
       cats: ["research", "backend"],
       desc:
-        "Research into patient records on a permissioned blockchain: one design on Hyperledger Composer, another on Hyperledger Fabric with Java and a GraphDB knowledge graph for semantic queries, deployable across multiple hosts.",
+        "Research on storing patient records on a permissioned blockchain. One version runs on Hyperledger Composer. The other uses Hyperledger Fabric with Java and a GraphDB knowledge graph for semantic queries, and deploys across multiple hosts.",
       tags: ["Hyperledger Fabric", "Composer", "GraphDB", "Java", "Docker"],
     },
     {
       repo: "FLogger",
       name: "FLogger",
-      lang: "Kotlin",
-      stars: 1,
       size: "",
       art: "logs",
       cats: ["mobile", "tools"],
-      desc: "Android logging library: date-grouped log files with custom formats and headers, zipped and shipped to Firebase Cloud Storage.",
+      desc: "Android logging library that writes date-grouped log files with custom formats and headers, then zips and uploads them to Firebase Cloud Storage.",
       tags: ["Android", "Firebase", "Library"],
     },
     {
       repo: "appgallery-connect-azure-task",
       name: "AppGallery Connect Task",
-      lang: "TypeScript",
-      stars: 0,
       size: "",
       art: "pipeline",
       cats: ["tools", "mobile"],
@@ -137,19 +134,15 @@ window.PORTFOLIO = {
     {
       repo: "software-engineering",
       name: "Software Engineering Course",
-      lang: "C#",
-      stars: 23,
       size: "",
       art: "git",
       cats: ["research"],
-      desc: "A hands-on course repo where students learn the real Git workflow: branch, commit, push and open a pull request.",
+      desc: "Course repo where students practise the Git workflow by branching, committing, pushing and opening a pull request.",
       tags: ["Git", "Teaching"],
     },
     {
       repo: "network-traffic-in-sdn-environment",
       name: "SDN Traffic Engineering",
-      lang: "Python",
-      stars: 3,
       size: "",
       art: "network",
       cats: ["research"],
@@ -159,26 +152,14 @@ window.PORTFOLIO = {
     {
       repo: "chatbot-for-binge-eating-disorders",
       name: "Binge-Eating Support Bot",
-      lang: "Python",
-      stars: 3,
       size: "wide",
       art: "chat",
       cats: ["research"],
       desc:
-        "A Telegram chatbot built on Rasa that checks in with users, analyses each episode and suggests prevention strategies as “emergency cards”, plus reminders and progress stats.",
+        "A Telegram chatbot built on Rasa that checks in with users, analyses each episode and suggests prevention strategies as \"emergency cards\", plus reminders and progress stats.",
       tags: ["Rasa", "NLU", "Telegram"],
     },
   ],
 
-  archive: [
-    { repo: "Phonoplayer", name: "Phonoplayer", desc: "Android music player written entirely in Kotlin", lang: "Kotlin" },
-    { repo: "swipelayout-demo", name: "SwipeLayout Demo", desc: "Demo app for the SwipeLayout Android library", lang: "Kotlin" },
-    { repo: "enumlookups", name: "enumlookups", desc: "Reverse-lookup utility functions for Kotlin enums", lang: "Kotlin" },
-    { repo: "eShop", name: "eShop", desc: ".NET sample shop for practising unit testing", lang: "C#" },
-    { repo: "RMS", name: "RMS", desc: "An exercise in SOLID and GRASP principles", lang: "C#" },
-    { repo: "property-management-system", name: "Property Management", desc: "Angular front end on top of a .NET REST API", lang: "C#" },
-    { repo: "docker-samples", name: "docker-samples", desc: "Docker and docker-compose starters", lang: "Java" },
-    { repo: "SimpleMusicPlayer", name: "SimpleMusicPlayer", desc: "A simple Android music player in Java", lang: "Java" },
-    { repo: "yummy", name: "Yummy", desc: "Ruby on Rails web application", lang: "Ruby" },
-  ],
+  hide: ["zahichemaly", "zahichemaly.github.io", "github-stats", "fake-captive-portal-using-android-phone"],
 };

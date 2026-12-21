@@ -26,6 +26,7 @@
     code: svg('<path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>'),
     copy: svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),
     download: svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+    globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
     github:
       '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>',
     linkedin:
@@ -178,6 +179,15 @@
 
   /* ------------------------------------------------------------ rendering */
 
+  // Filled from the GitHub API (see "GitHub (live)" below): repo name in lower case -> data.
+  const live = new Map();
+  const langOf = (p) => p.lang || live.get(p.repo.toLowerCase())?.l || "";
+  // GitHub descriptions often start with an emoji; the cards and archive don't use them.
+  const cleanDesc = (s) => String(s || "").replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, "").trim();
+  const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+  const langHTML = (lang) => (lang ? `<i class="dot" style="--c:${color(lang)}"></i>${esc(lang)}` : "");
+  const tagsHTML = (tags) => tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+
   const cardHTML = (p, i) => {
     const links = (p.links || [])
       .map(
@@ -186,23 +196,24 @@
       )
       .join("");
     return `
-<article class="card spot reveal ${p.size || ""}" data-cats="${p.cats.join(" ")}" style="--d:${((i % 4) * 0.07).toFixed(2)}s">
+<article class="card spot reveal ${p.size || ""}" data-repo="${esc(p.repo)}" data-cats="${p.cats.join(" ")}" style="--d:${((i % 4) * 0.07).toFixed(2)}s">
   <a class="card-link" href="${repoUrl(p.repo)}" target="_blank" rel="noopener" aria-label="${esc(p.name)} on GitHub"></a>
   <div class="card-top">
-    <span class="lang"><i class="dot" style="--c:${color(p.lang)}"></i>${p.lang}</span>
+    <span class="lang"${p.lang ? "" : " hidden"}>${langHTML(p.lang)}</span>
     <span class="card-top-r">
-      <span class="stars" data-repo="${p.repo}" title="GitHub stars"${p.stars ? "" : " hidden"}>${I.star}<b>${p.stars}</b></span>
+      <span class="stars" title="GitHub stars" hidden>${I.star}<b></b></span>
       <span class="arrow" aria-hidden="true">${I.right}</span>
     </span>
   </div>
   <div class="card-art">${ART[p.art] || ""}</div>
   <div class="card-body">
-    ${p.badge ? `<span class="badge${p.badgeWarm ? " warm" : ""}"${p.repo === "playnite-syncer" ? " data-release" : ""}>${p.badge}</span>` : ""}
+    ${p.release ? `<span class="badge" data-release hidden></span>` : ""}
+    ${p.badge ? `<span class="badge${p.badgeWarm ? " warm" : ""}">${p.badge}</span>` : ""}
     <h3>${p.name}</h3>
-    <p>${p.desc}</p>
+    <p class="card-desc"${p.desc ? "" : " hidden"}>${p.desc || ""}</p>
     ${p.highlights ? `<ul class="hl">${p.highlights.map((h) => `<li>${h}</li>`).join("")}</ul>` : ""}
-    <div class="tags">${p.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
-    ${links ? `<div class="card-actions">${links}</div>` : ""}
+    <div class="tags"${p.tags ? "" : " hidden"}>${p.tags ? tagsHTML(p.tags) : ""}</div>
+    <div class="card-actions"${links ? "" : " hidden"}>${links}</div>
   </div>
 </article>`;
   };
@@ -218,25 +229,6 @@
     })
     .join("");
 
-  $("#archive").innerHTML = D.archive
-    .map(
-      (a) => `
-<li class="reveal"><a class="archive-row" href="${repoUrl(a.repo)}" target="_blank" rel="noopener">
-  <span class="name">${a.name}</span>
-  <span class="desc">${a.desc}</span>
-  <span class="lang"><i class="dot" style="--c:${color(a.lang)}"></i>${a.lang}</span>
-  ${I.upRight}
-</a></li>`
-    )
-    .join("");
-
-  // Seamless marquee: clone the group once.
-  const group = $(".marquee-group");
-  if (group) {
-    const clone = group.cloneNode(true);
-    clone.setAttribute("aria-hidden", "true");
-    group.parentNode.appendChild(clone);
-  }
 
   // Keyboard hint labels.
   $$("[data-mod]").forEach((el) => (el.textContent = isMac ? "⌘" : "Ctrl"));
@@ -281,37 +273,8 @@
     });
   }
 
-  /* ----------------------------------------------------------- scrambler */
-
-  const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%+=/<>";
-  function scramble(el) {
-    if (reduce || el.dataset.scrambled) return;
-    el.dataset.scrambled = "1";
-    const final = el.textContent;
-    const q = [...final].map((ch, i) => ({ ch, end: (8 + i * 1.8 + Math.random() * 10) | 0 }));
-    let frame = 0;
-    let n = 0;
-    const tick = () => {
-      if (n++ % 2) return requestAnimationFrame(tick);
-      let out = "";
-      let done = 0;
-      for (const c of q) {
-        if (c.ch === " " || frame >= c.end) {
-          out += c.ch;
-          done++;
-        } else out += GLYPHS[(Math.random() * GLYPHS.length) | 0];
-      }
-      el.textContent = out;
-      frame += 2;
-      if (done < q.length) requestAnimationFrame(tick);
-      else el.textContent = final;
-    };
-    tick();
-  }
-
   /* --------------------------------------------------------------- reveal */
 
-  let statsShown = false;
   const revealIO = new IntersectionObserver(
     (entries) => {
       for (const en of entries) {
@@ -319,11 +282,6 @@
         const el = en.target;
         revealIO.unobserve(el);
         el.classList.add("in");
-        if (el.matches(".kicker")) scramble($(".lbl", el) || el);
-        if (el.matches(".stats")) {
-          statsShown = true;
-          $$("[data-stat]", el).forEach((s) => countTo(s, +s.dataset.target, 0));
-        }
         if (el.matches(".reveal")) {
           const delay = parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0;
           setTimeout(() => el.classList.remove("reveal", "in"), 1100 + delay * 1000);
@@ -332,42 +290,13 @@
     },
     { rootMargin: "0px 0px -8% 0px", threshold: 0 }
   );
-  $$(".reveal, .kicker, .stats, .langbar").forEach((el) => revealIO.observe(el));
+  $$(".reveal, .langbar").forEach((el) => revealIO.observe(el));
 
   // Hero intro.
   requestAnimationFrame(() => {
     $(".hero-title")?.classList.add("in");
     $$(".hero-anim").forEach((el) => el.classList.add("in"));
-    setTimeout(() => scramble($(".eyebrow .lbl")), 350);
   });
-
-  /* ------------------------------------------------------------ word swap */
-
-  (function heroSwap() {
-    const box = $(".swap");
-    const word = $(".swap-word");
-    if (!box || !word) return;
-    const words = D.heroWords;
-    let i = 0;
-    const fit = () => (box.style.width = word.getBoundingClientRect().width + "px");
-    fit();
-    document.fonts?.ready.then(fit);
-    addEventListener("resize", fit);
-    if (reduce || words.length < 2) return;
-    setInterval(() => {
-      if (document.hidden) return;
-      word.classList.add("out");
-      setTimeout(() => {
-        i = (i + 1) % words.length;
-        word.textContent = words[i];
-        word.classList.remove("out");
-        word.classList.add("pre");
-        fit();
-        void word.offsetWidth;
-        word.classList.remove("pre");
-      }, 430);
-    }, 2800);
-  })();
 
   /* ---------------------------------------------------------- hero field */
 
@@ -503,7 +432,7 @@
     );
   })();
 
-  /* ------------------------------------------------- nav, progress, glow */
+  /* ------------------------------------------------------- nav, progress */
 
   const links = $$(".nav-links a");
   const pill = $(".nav-pill");
@@ -551,10 +480,9 @@
     { passive: true }
   );
 
-  /* -------------------------------------- spotlight, tilt, magnetic buttons */
+  /* ------------------------------------------------------------ spotlight */
 
   if (fine && !reduce) {
-    const glow = $(".glow");
     const spots = $$(".spot");
     let mx = 0;
     let my = 0;
@@ -568,8 +496,6 @@
         pending = true;
         requestAnimationFrame(() => {
           pending = false;
-          glow.classList.add("on");
-          glow.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
           for (const el of spots) {
             const r = el.getBoundingClientRect();
             if (r.bottom < -300 || r.top > innerHeight + 300) continue;
@@ -580,58 +506,19 @@
       },
       { passive: true }
     );
-    document.addEventListener("pointerleave", () => glow.classList.remove("on"));
-
-    $$(".card").forEach((card) => {
-      const amt = card.classList.contains("xl") ? 2.5 : 5;
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - 0.5;
-        const py = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `perspective(1100px) rotateX(${(-py * amt).toFixed(2)}deg) rotateY(${(px * amt).toFixed(2)}deg)`;
-      });
-      card.addEventListener("pointerleave", () => (card.style.transform = ""));
-    });
-
-    $$(".magnetic").forEach((el) => {
-      el.addEventListener("pointermove", (e) => {
-        const r = el.getBoundingClientRect();
-        const x = e.clientX - r.left - r.width / 2;
-        const y = e.clientY - r.top - r.height / 2;
-        el.style.transform = `translate(${x * 0.2}px, ${y * 0.3}px)`;
-      });
-      el.addEventListener("pointerleave", () => (el.style.transform = ""));
-    });
   }
 
   /* --------------------------------------------------------------- stats */
 
-  function countTo(el, to, from) {
-    const start = from ?? (+el.dataset.val || 0);
-    el.dataset.val = to;
-    const suffix = el.dataset.suffix || "";
-    if (reduce) return (el.textContent = to + suffix);
-    const t0 = performance.now();
-    const dur = 1600;
-    const step = (now) => {
-      const k = Math.min(1, (now - t0) / dur);
-      const e = 1 - Math.pow(1 - k, 4);
-      el.textContent = Math.round(start + (to - start) * e) + suffix;
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
   function setStat(key, value) {
     const el = $(`[data-stat="${key}"]`);
     if (!el || !Number.isFinite(value)) return;
-    el.dataset.target = value;
-    if (statsShown) countTo(el, value);
+    el.textContent = value + (el.dataset.suffix || "");
   }
   setStat("years", new Date().getFullYear() - D.githubSince);
 
   /* ---------------------------------------------------------- language bar */
 
-  const FALLBACK_LANGS = { "C#": 6, Kotlin: 6, Python: 4, Java: 2, TypeScript: 1, PHP: 1, Ruby: 1, HTML: 1 };
   function renderLangs(counts) {
     const bar = $("#langbar");
     const legend = $("#legend");
@@ -648,13 +535,17 @@
     legend.innerHTML = entries
       .map(([l, n]) => `<li><i class="dot" style="--c:${color(l)}"></i>${esc(l)} <b>${Math.round((n / total) * 100)}%</b></li>`)
       .join("");
+    if (bar.classList.contains("in")) {
+      bar.classList.remove("in");
+      void bar.offsetWidth;
+      bar.classList.add("in");
+    }
   }
-  renderLangs(FALLBACK_LANGS);
 
   /* ------------------------------------------------------- GitHub (live) */
 
   async function gh(path, map) {
-    const key = "gh:" + path;
+    const key = "gh:v2:" + path;
     try {
       const c = JSON.parse(sessionStorage.getItem(key) || "null");
       if (c && Date.now() - c.t < 10 * 60 * 1000) return c.v;
@@ -687,17 +578,77 @@
     return "just now";
   };
 
+  function fillCard(card) {
+    const p = D.projects.find((x) => x.repo === card.dataset.repo);
+    const r = live.get(card.dataset.repo.toLowerCase());
+    if (!p || !r) return;
+    const stars = $(".stars", card);
+    $("b", stars).textContent = r.s;
+    stars.hidden = r.s < 1;
+    const lang = $(".card-top .lang", card);
+    if (!p.lang && r.l) {
+      lang.innerHTML = langHTML(r.l);
+      lang.hidden = false;
+    }
+    const desc = $(".card-desc", card);
+    if (!p.desc && r.d) {
+      desc.textContent = cleanDesc(r.d);
+      desc.hidden = false;
+    }
+    const tags = $(".tags", card);
+    if (!p.tags && r.t.length) {
+      tags.innerHTML = tagsHTML(r.t.map((t) => t.replace(/-/g, " ")));
+      tags.hidden = false;
+    }
+    const home = safeUrl(r.h);
+    const actions = $(".card-actions", card);
+    if (home && !$("[data-home]", actions)) {
+      const btn = `<a class="mini-btn" data-home href="${esc(home)}" target="_blank" rel="noopener">${I.globe}Website</a>`;
+      const primary = $(".primary", actions);
+      primary ? primary.insertAdjacentHTML("afterend", btn) : actions.insertAdjacentHTML("afterbegin", btn);
+      actions.hidden = false;
+    }
+  }
+
+  // Every original public repo that isn't a card or in D.hide, newest push first.
+  function renderArchive(repos) {
+    const box = $(".archive");
+    const skip = new Set([...D.projects.map((p) => p.repo), ...(D.hide || [])].map((n) => n.toLowerCase()));
+    const rows = repos
+      .filter((r) => !r.f && !skip.has(r.n.toLowerCase()))
+      .sort((a, b) => new Date(b.p) - new Date(a.p))
+      .map(
+        (r) => `
+<li class="reveal"><a class="archive-row" href="${repoUrl(esc(r.n))}" target="_blank" rel="noopener">
+  <span class="name">${esc(r.n)}</span>
+  <span class="desc">${esc(cleanDesc(r.d))}</span>
+  <span class="lang">${langHTML(r.l)}</span>
+  ${I.upRight}
+</a></li>`
+      )
+      .join("");
+    if (!box || !rows) return;
+    $("#archive").innerHTML = rows;
+    box.hidden = false;
+    $$("#archive .reveal").forEach((el) => revealIO.observe(el));
+  }
+
   gh(`/users/${D.github}/repos?per_page=100&type=owner`, (list) =>
-    list.map((r) => ({ n: r.name, s: r.stargazers_count, l: r.language, f: r.fork }))
+    list.map((r) => ({
+      n: r.name,
+      s: r.stargazers_count,
+      l: r.language,
+      f: r.fork,
+      d: r.description,
+      t: r.topics || [],
+      h: r.homepage,
+      p: r.pushed_at,
+    }))
   )
     .then((repos) => {
-      const byName = new Map(repos.map((r) => [r.n.toLowerCase(), r]));
-      $$(".stars[data-repo]").forEach((el) => {
-        const r = byName.get(el.dataset.repo.toLowerCase());
-        if (!r) return;
-        $("b", el).textContent = r.s;
-        el.hidden = r.s < 1;
-      });
+      repos.forEach((r) => live.set(r.n.toLowerCase(), r));
+      $$(".card[data-repo]", grid).forEach(fillCard);
+      renderArchive(repos);
       const own = repos.filter((r) => !r.f);
       setStat("repos", own.length);
       setStat("stars", own.reduce((s, r) => s + r.s, 0));
@@ -708,14 +659,25 @@
       const note = $("#lang-note");
       if (note) note.textContent = `Live from the GitHub API · primary language of ${own.length} original repos`;
     })
-    .catch(() => {});
+    .catch(() => {
+      const note = $("#lang-note");
+      if (note) note.textContent = "GitHub didn't answer just now, so the live numbers are missing.";
+    });
 
-  gh(`/repos/${D.github}/playnite-syncer/releases/latest`, (r) => ({ tag: r.tag_name }))
-    .then((r) => {
-      const badge = $("[data-release]");
-      if (badge && r.tag) badge.textContent = `${r.tag} · latest release`;
-    })
-    .catch(() => {});
+  // One call per card with `release: true` in data.js.
+  D.projects
+    .filter((p) => p.release)
+    .forEach((p) =>
+      gh(`/repos/${D.github}/${p.repo}/releases/latest`, (r) => ({ tag: r.tag_name }))
+        .then((r) => {
+          const badge = $(`.card[data-repo="${p.repo}"] [data-release]`, grid);
+          if (badge && r.tag) {
+            badge.textContent = `${r.tag} · latest release`;
+            badge.hidden = false;
+          }
+        })
+        .catch(() => {})
+    );
 
   const EVENT_TYPES = new Set(["PushEvent", "CreateEvent", "ReleaseEvent", "PullRequestEvent", "IssuesEvent", "WatchEvent", "ForkEvent", "PublicEvent"]);
   gh(`/users/${D.github}/events/public?per_page=40`, (list) =>
@@ -846,13 +808,21 @@
 
   const COMMANDS = [
     ...[
-      ["Selected work", "#work"],
+      ["Projects", "#work"],
       ["Toolbox", "#stack"],
       ["About", "#about"],
       ["Contact", "#contact"],
       ["Back to top", "#home"],
     ].map(([title, h]) => ({ group: "Go to", title, icon: I.hash, run: () => go(h) })),
-    ...D.projects.map((p) => ({ group: "Projects", title: p.name, hint: p.lang, icon: I.code, run: () => openUrl(repoUrl(p.repo)) })),
+    ...D.projects.map((p) => ({
+      group: "Projects",
+      title: p.name,
+      get hint() {
+        return langOf(p);
+      },
+      icon: I.code,
+      run: () => openUrl(repoUrl(p.repo)),
+    })),
     { group: "Links", title: "GitHub profile", hint: `@${D.github}`, icon: I.github, run: () => openUrl(GH) },
     { group: "Links", title: "LinkedIn", hint: "in/" + D.github, icon: I.linkedin, run: () => openUrl(D.linkedin) },
     { group: "Links", title: "Source code of this site", icon: I.code, run: () => openUrl(repoUrl(`${D.github}.github.io`)) },
@@ -957,9 +927,5 @@
 
   /* ------------------------------------------------------------- console */
 
-  console.log(
-    "%c● ●%c  Hey, fellow dev.\n\nThis site is hand-written HTML, CSS and vanilla JS.\nSource: " + repoUrl(`${D.github}.github.io`),
-    "color:#c4f542;font-size:18px;font-weight:bold",
-    "color:#ff7a1a;font-size:13px"
-  );
+  console.log("No framework, no build step: plain HTML, CSS and JS.\nSource: " + repoUrl(`${D.github}.github.io`));
 })();
